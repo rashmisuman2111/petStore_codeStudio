@@ -1,0 +1,15 @@
+# IDE Settings
+.settings/
+.classpath
+.project
+.idea/
+*.iml
+
+# Build and Target folders
+target/
+test-output/
+
+# Run-time execution files
+logs/
+reports/
+*.log

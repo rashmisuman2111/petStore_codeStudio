@@ -1,0 +1,76 @@
+SANGEET PERFORMANCE CURRICULUM
+
+Performance Order: 1
+Performers: You & Your Sister
+Song Type: English Dance
+Options:
+  - Option 1: "Levitating" by Dua Lipa
+  - Option 2: "Cruel Summer" by Taylor Swift
+  - Option 3: "Greedy" by Tate McRae
+Vibe: Upbeat global pop energy to start the show
+
+--------------------------------------------------
+
+Performance Order: 2
+Performers: You & Your Sister
+Song Type: Modern Bollywood
+Options:
+  - Option 1: "Aaj Ki Raat" (From "Stree 2")
+  - Option 2: "Taras" (From "Munjya")
+  - Option 3: "Shararat" (From "Dhurandhar")
+Vibe: High-energy trendy hook-step numbers
+
+--------------------------------------------------
+
+Performance Order: 3
+Performers: You, Your Sister & Little Brother
+Song Type: Trio Sibling Dance
+Options:
+  - Option 1: "Sher Khul Gaye" (From "Fighter")
+  - Option 2: "Aayi Nai" (From "Stree 2")
+  - Option 3: "Nachde Ne Saare" (From "Baar Baar Dekho")
+Vibe: Fun energetic sibling bond with playful syncs
+
+--------------------------------------------------
+
+Performance Order: 4
+Performers: Mummy & Her Two Sisters (Masis)
+Song Type: Masis Special
+Options:
+  - Option 1: "Gori Hai Kalaiyan" (Badshah Remix)
+  - Option 2: "Navrai Majhi" (From "English Vinglish")
+  - Option 3: "Jhumka" (Muza Remix)
+Vibe: Graceful modern-retro fusion with elegant charm
+
+--------------------------------------------------
+
+Performance Order: 5
+Performers: Masi & Mausajee
+Song Type: Couple Dance
+Options:
+  - Option 1: "What Jhumka?" (From "Rocky Aur Rani Kii Prem Kahaani")
+  - Option 2: "Bijuria" (From "Sunny Sanskari Ki Tulsi Kumari")
+  - Option 3: "Morni Banke" (From "Badhaai Ho")
+Vibe: Playful teasing and classic expression-driven chemistry
+
+--------------------------------------------------
+
+Performance Order: 6
+Performers: Your Parents
+Song Type: Grand Parents Dance
+Options:
+  - Option 1: "O Maahi" (From "Dunki")
+  - Option 2: "Chaleya" (From "Jawan")
+  - Option 3: "Akhiyaan Gulaab" (From "Teri Baaton Mein Aisa Uljha Jiya")
+Vibe: Elegant romantic spotlight moment for the parents
+
+--------------------------------------------------
+
+Performance Order: 7
+Performers: All Family Members
+Song Type: Grand Finale
+Options:
+  - Option 1: "Gallan Goodiyan" (From "Dil Dhadakne Do")
+  - Option 2: "London Thumakda" (From "Queen")
+  - Option 3: "Sauda Khara Khara" (From "Good Newwz")
+Vibe: Massive high-energy crowd pleaser for everyone
