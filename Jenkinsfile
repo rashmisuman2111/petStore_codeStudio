@@ -1,6 +1,11 @@
 pipeline {
     agent any 
 
+    tools {
+        // Match the exact tool name you configured in the Jenkins Global UI
+        maven 'maven-3.9.16' 
+    }
+
     parameters {
         choice(name: 'ENVIRONMENT', choices: ['QA', 'Staging', 'UAT'], description: 'Target environment')
     }
@@ -8,7 +13,6 @@ pipeline {
     stages {
         stage('Checkout Code') {
             steps {
-                // FIXED: Now accurately targets your specific repository
                 git branch: 'main', url: 'https://github.com/rashmisuman2111/petStore_codeStudio'
             }
         }
@@ -23,9 +27,15 @@ pipeline {
 
         stage('Zip Test Reports') {
             steps {
-                echo "Zipping the Extent HTML report folder for email attachment..."
-                // FIXED: Configured to look into your exact 'reports' output directory
-                zip zipFile: 'Automation_Test_Report.zip', dir: 'reports', archive: false
+                script {
+                    // Check if reports folder exists before zipping to prevent IO crashes
+                    if (fileExists('reports')) {
+                        echo "Zipping the Extent HTML report folder for email attachment..."
+                        zip zipFile: 'Automation_Test_Report.zip', dir: 'reports', archive: false
+                    } else {
+                        echo "⚠️ Warning: 'reports' folder was not generated because tests could not run."
+                    }
+                }
             }
         }
     }
@@ -42,12 +52,12 @@ pipeline {
                             <li><b>Execution Status:</b> ${currentBuild.currentResult}</li>
                             <li><b>Target Environment:</b> ${params.ENVIRONMENT}</li>
                          </ul>
-                         <p>The Extent Report zip archive has been attached to this email.</p>
+                         <p>If the tests executed successfully, the Extent Report zip archive has been attached to this email.</p>
                          <p>Build history details: <a href="${env.BUILD_URL}">${env.BUILD_URL}</a></p>
                          <br/>
                          <p>Regards,<br/>QA Automation Team</p>""",
                 mimeType: 'text/html',
-                attachmentsPattern: 'Automation_Test_Report.zip',
+                attachmentsPattern: '**/Automation_Test_Report.zip',
                 to: 'rashmisuman2111@gmail.com' 
             )
             echo "Cleaning up workspace..."
