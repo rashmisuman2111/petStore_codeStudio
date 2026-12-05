@@ -56,7 +56,7 @@ public class LoggingPrac {
 		given()
 		.when().get("https://petstore.swagger.io/v2/user/rashmisuman")
 		.then().log().ifValidationFails()
-		.statusCode(201);
+		.statusCode(200);
 	}
 	@Test(priority =6)
 	public void petStore6() {
@@ -67,6 +67,6 @@ public class LoggingPrac {
 		given()	
 		.when().get("https://petstore.swagger.io/v2/user/rashmisuman").
 		then()
-		.statusCode(201);
+		.statusCode(200);
 	}
 }
