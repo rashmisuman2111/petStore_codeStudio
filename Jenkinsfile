@@ -8,7 +8,8 @@ pipeline {
     stages {
         stage('Checkout Code') {
             steps {
-                git credentialsId: 'github-credentials', url: 'https://github.com', branch: 'main'
+                // FIXED: Now accurately targets your specific repository
+                git branch: 'main', url: 'https://github.com/rashmisuman2111/petStore_codeStudio'
             }
         }
 
@@ -22,8 +23,9 @@ pipeline {
 
         stage('Zip Test Reports') {
             steps {
-                echo "Zipping the HTML report folder for email attachment..."
-                zip zipFile: 'Automation_Test_Report.zip', dir: 'target/cucumber-reports', archive: false
+                echo "Zipping the Extent HTML report folder for email attachment..."
+                // FIXED: Configured to look into your exact 'reports' output directory
+                zip zipFile: 'Automation_Test_Report.zip', dir: 'reports', archive: false
             }
         }
     }
@@ -40,6 +42,7 @@ pipeline {
                             <li><b>Execution Status:</b> ${currentBuild.currentResult}</li>
                             <li><b>Target Environment:</b> ${params.ENVIRONMENT}</li>
                          </ul>
+                         <p>The Extent Report zip archive has been attached to this email.</p>
                          <p>Build history details: <a href="${env.BUILD_URL}">${env.BUILD_URL}</a></p>
                          <br/>
                          <p>Regards,<br/>QA Automation Team</p>""",
