@@ -22,15 +22,10 @@ public class ExtentListenerClass implements ITestListener {
     
     public void configureReport() {
         // FIXED: Using static 'index.html' so it perfectly matches the Jenkinsfile tracking expectations
-        String reportName = "index.html";
-        
+    	String reportName = "index.html";        
         // FIXED: Using File.separator to guarantee cross-platform compatibility across Windows and Mac nodes cleanly
-        String reportFilePath = System.getProperty("user.dir") + File.separator + "reports" + File.separator + reportName;
-        
-        System.out.println("=== [INFRASTRUCTURE] Generating Extent Report at: " + reportFilePath + " ===");
-        
-        htmlReporter = new ExtentSparkReporter(reportFilePath);
-        reports = new ExtentReports();
+		htmlReporter = new ExtentSparkReporter(System.getProperty("user.dir") + "/reports/" + reportName);
+		reports = new ExtentReports();
         reports.attachReporter(htmlReporter);
         
         // Add system information / environment info to reports
