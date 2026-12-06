@@ -28,7 +28,6 @@ pipeline {
         stage('Publish Reports & Logs to Dashboard') {
             steps {
                 script {
-                    // Wrapped inside try/catch so missing Jenkins plugins won't crash the pipeline
                     try {
                         if (fileExists('reports/index.html')) {
                             echo "📊 Publishing Extent Report to Jenkins Dashboard..."
@@ -42,7 +41,7 @@ pipeline {
                             ])
                         }
                     } catch (Exception e) {
-                        echo "⚠️ Dashboard HTML Publisher plugin is not active or installed: ${e.getMessage()}"
+                        echo "⚠️ Dashboard HTML Publisher plugin warning: ${e.getMessage()}"
                     }
 
                     try {
@@ -69,13 +68,12 @@ pipeline {
     post {
         always {
             script {
-                // Pinpoint the raw paths for unzipped standalone file transfers
+                // Pinpoint the raw files *before* workspace cleanup runs
                 def reportFile = fileExists('reports/index.html') ? 'reports/index.html' : ''
                 def logFile = fileExists('automation_execution.log') ? 'automation_execution.log' : ''
-                
-                // Formats the files as an unzipped, comma-separated list
                 def attachmentsList = [reportFile, logFile].findAll { it != '' }.join(',')
-                echo "📋 Raw Attachments staged: ${attachmentsList}"
+                
+                echo "📋 Staging raw attachments to keep them safe: ${attachmentsList}"
 
                 try {
                     echo "🚀 Route A: Triggering Extended E-mail Plugin..."
@@ -103,19 +101,21 @@ pipeline {
                         to: 'rashmisuman2111@gmail.com, rashmisuman47@gmail.com',
                         recipientProviders: [[$class: 'DevelopersRecipientProvider'], [$class: 'CulpritsRecipientProvider']]
                     )
-                    echo "✅ Email notification with standalone file attachments successfully sent."
+                    echo "✅ Email notification sent cleanly."
                 } catch (Exception e) {
-                    echo "⚠️ Extended Mailer plugin hit a snag: ${e.getMessage()}. Falling back to Native Core Mailer..."
+                    echo "⚠️ Extended Mailer failed fallback: ${e.getMessage()}"
                     mail (
                         to: 'rashmisuman2111@gmail.com, rashmisuman47@gmail.com',
                         subject: "Automation Status Fallback - Build #${env.BUILD_NUMBER}",
                         body: "Hello,\n\nYour RestAssured test suite has finished running.\n\nStatus: ${currentBuild.currentResult}\nEnvironment: ${params.ENVIRONMENT}\n\nReview metrics here: ${env.BUILD_URL}"
                     )
-                    echo "✅ Fallback core mailer dispatched."
                 }
             }
-            echo "Cleaning up workspace..."
-            cleanWs() 
+        }
+        cleanup {
+            // FIXED: Wipes the workspace ONLY after all post actions, uploads, and email transmissions are 100% completed
+            echo "🧹 Safely cleaning up execution workspace directory now..."
+            cleanWs()
         }
     }
 }
