@@ -1,7 +1,5 @@
 package api.utilities;
 
-
-
 import java.io.File;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -16,108 +14,78 @@ import com.aventstack.extentreports.markuputils.MarkupHelper;
 import com.aventstack.extentreports.reporter.ExtentSparkReporter;
 import com.aventstack.extentreports.reporter.configuration.Theme;
 
+public class ExtentListenerClass implements ITestListener {
 
-public class ExtentListenerClass implements ITestListener{
+    ExtentSparkReporter htmlReporter; // User interface / look & feel of the report
+    ExtentReports reports;            // Common information
+    ExtentTest test;                  // Entries for test
+    
+    public void configureReport() {
+        // FIXED: Using static 'index.html' so it perfectly matches the Jenkinsfile tracking expectations
+        String reportName = "index.html";
+        
+        // FIXED: Using File.separator to guarantee cross-platform compatibility across Windows and Mac nodes cleanly
+        String reportFilePath = System.getProperty("user.dir") + File.separator + "reports" + File.separator + reportName;
+        
+        System.out.println("=== [INFRASTRUCTURE] Generating Extent Report at: " + reportFilePath + " ===");
+        
+        htmlReporter = new ExtentSparkReporter(reportFilePath);
+        reports = new ExtentReports();
+        reports.attachReporter(htmlReporter);
+        
+        // Add system information / environment info to reports
+        reports.setSystemInfo("Machine:", "testpc1");
+        reports.setSystemInfo("OS", "macOS MacBook Air");
+        reports.setSystemInfo("User Name:", "Rashmi Suman");
+        
+        // Configuration to change look and feel of report
+        htmlReporter.config().setDocumentTitle("PetStore Automation Execution Report");
+        htmlReporter.config().setReportName("API Test Suite Run Results");
+        htmlReporter.config().setTheme(Theme.DARK);
+    }
 
-	ExtentSparkReporter  htmlReporter;//user interface/ look & feel of the report
-	ExtentReports reports;//common information
-	ExtentTest test;//entries for test
-	
-	public void configureReport()
-	{
-	
-		String timestamp = new SimpleDateFormat("yyyy.mm.dd.hh.mm.ss").format(new Date());
-		String reportName = "PetStoreAutomationTestReport-" + timestamp + ".html";
-		htmlReporter = new ExtentSparkReporter(System.getProperty("user.dir") + "//reports//" + reportName);
-		reports = new ExtentReports();
-		reports.attachReporter(htmlReporter);
-		
-		//add system information/environment info to reports
-		reports.setSystemInfo("Machine:", "testpc1");
-		reports.setSystemInfo("OS", "mac");
-		reports.setSystemInfo("user name:", "Rashmi");
-		
-		//configuration to change look and feel of report
-		htmlReporter.config().setDocumentTitle("Extent Listener Report Demo");
-		htmlReporter.config().setReportName("This is my First Report");
-		htmlReporter.config().setTheme(Theme.DARK);
-		
-		
-	}
+    // OnStart method is called when any Test starts.
+    public void onStart(ITestContext Result) {        
+        configureReport();
+        System.out.println("On Start method invoked....");          
+    }    
 
-	//OnStart method is called when any Test starts.
-	public void onStart(ITestContext Result)					
-	{		
-		configureReport();
-		System.out.println("On Start method invoked....");  		
-	}	
+    // onFinish method is called after all Tests are executed
+    public void onFinish(ITestContext Result) {        
+        System.out.println("On Finished method invoked....");      
+        if (reports != null) {
+            reports.flush(); // Mandatory call to ensure data blocks are flushed cleanly onto the disk filesystem
+            System.out.println("=== [INFRASTRUCTURE] Extent Report bytes flushed successfully ===");
+        }
+    }        
 
-	//onFinish method is called after all Tests are executed
-	public void onFinish(ITestContext Result) 					
-	{		
-		System.out.println("On Finished method invoked....");  	
-		reports.flush();//it is mandatory to call flush method to ensure information is written to the started reporter.
+    // When Test case gets failed, this method is called.
+    public void onTestFailure(ITestResult Result) {        
+        System.out.println("Name of test method failed:" + Result.getName());          
+        test = reports.createTest(Result.getName()); // Create entry in html report
+        test.log(Status.FAIL, MarkupHelper.createLabel("Name of the failed test case is: " + Result.getName(), ExtentColor.RED));
+        test.log(Status.FAIL, Result.getThrowable()); 
+    }        
 
-	}		
+    // When Test case gets Skipped, this method is called.
+    public void onTestSkipped(ITestResult Result) {        
+        System.out.println("Name of test method skipped:" + Result.getName());          
+        test = reports.createTest(Result.getName());
+        test.log(Status.SKIP, MarkupHelper.createLabel("Name of the skip test case is: " + Result.getName(), ExtentColor.YELLOW));
+    }            
 
+    // When Test case gets Started, this method is called.
+    public void onTestStart(ITestResult Result) {        
+        System.out.println("Name of test method started:" + Result.getName());          
+    }        
 
+    // When Test case gets passed, this method is called.
+    public void onTestSuccess(ITestResult Result) {        
+        System.out.println("Name of test method successfully executed:" + Result.getName());          
+        test = reports.createTest(Result.getName());
+        test.log(Status.PASS, MarkupHelper.createLabel("Name of the passed test case is: " + Result.getName(), ExtentColor.GREEN));
+    }        
 
-	// When Test case get failed, this method is called.		
-
-	public void onTestFailure(ITestResult Result) 					
-	{		
-		System.out.println("Name of test method failed:" + Result.getName() );  		
-		test = reports.createTest(Result.getName());//create entry in html report
-		test.log(Status.FAIL, MarkupHelper.createLabel("Name of the failed test case is: " + Result.getName() ,ExtentColor.RED));
-	
-	String screenShotPath = System.getProperty("user.dir") + "\\ScreenShots\\" + Result.getName() + ".png";
-	
-	File screenShotFile = new File(screenShotPath);
-	
-	if(screenShotFile.exists())
-	{
-		test.fail("Captured Screenshot is below:" + test.addScreenCaptureFromPath(screenShotPath));
-		
-	}
-	
-	//	test.addScreenCaptureFromPath(null)
-		
-	}		
-
-	// When Test case get Skipped, this method is called.		
-
-	public void onTestSkipped(ITestResult Result)					
-	{		
-		System.out.println("Name of test method skipped:" + Result.getName() );  		
-
-		test = reports.createTest(Result.getName());
-		test.log(Status.SKIP, MarkupHelper.createLabel("Name of the skip test case is: " + Result.getName() ,ExtentColor.YELLOW));
-	}			
-
-	// When Test case get Started, this method is called.		
-
-	public void onTestStart(ITestResult Result)					
-	{		
-		System.out.println("Name of test method started:" + Result.getName() );  		
-
-	}		
-
-	// When Test case get passed, this method is called.		
-
-	public void onTestSuccess(ITestResult Result)					
-	{		
-		System.out.println("Name of test method sucessfully executed:" + Result.getName() );  		
-
-		test = reports.createTest(Result.getName());
-		test.log(Status.PASS, MarkupHelper.createLabel("Name of the passed test case is: " + Result.getName() ,ExtentColor.GREEN));
-	}		
-
-
-	public void onTestFailedButWithinSuccessPercentage(ITestResult Result)					
-	{		
-
-	}		
-
-
-	
+    public void onTestFailedButWithinSuccessPercentage(ITestResult Result) {        
+    }        
 }
