@@ -19,13 +19,24 @@ pipeline {
         stage('Execute Automation Tests') {
             steps {
                 catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
-                    // Redirects test execution console streams cleanly into a dedicated run log
-                    sh "mvn test -Denv=${params.ENVIRONMENT} -Dmaven.test.failure.ignore=true > automation_execution.log 2>&1"
+                    // FIXED: Removed the command redirection (>) so your Java code runs perfectly and builds the reports folder
+                    sh "mvn test -Denv=${params.ENVIRONMENT} -Dmaven.test.failure.ignore=true"
                 }
             }
         }
 
-        stage('Publish Reports & Logs to Dashboard') {
+        stage('Extract Execution Logs') {
+            steps {
+                script {
+                    echo "Capturing console logs into a raw text file..."
+                    // FIXED: Uses Jenkins' native build log engine to safely write console data without breaking your framework execution
+                    def logContent = Jenkins.getInstance().getItemByFullName(env.JOB_NAME).getBuildByNumber(Integer.parseInt(env.BUILD_NUMBER)).getLog(10000).join('\n')
+                    writeFile file: 'automation_execution.log', text: logContent
+                }
+            }
+        }
+
+        stage('Publish Reports to Dashboard') {
             steps {
                 script {
                     try {
@@ -43,23 +54,6 @@ pipeline {
                     } catch (Exception e) {
                         echo "⚠️ Dashboard HTML Publisher plugin warning: ${e.getMessage()}"
                     }
-
-                    try {
-                        if (fileExists('automation_execution.log')) {
-                            echo "📝 Publishing Execution Logs to Jenkins Dashboard..."
-                            sh "mkdir -p web_logs && cp automation_execution.log web_logs/execution_log.txt"
-                            publishHTML(target: [
-                                allowMissing          : false,
-                                alwaysLinkToLastBuild : true,
-                                keepAll               : true,
-                                reportDir             : 'web_logs',
-                                reportFiles           : 'execution_log.txt',
-                                reportName            : 'Automation Run Logs'
-                            ])
-                        }
-                    } catch (Exception e) {
-                        echo "⚠️ Dashboard Log Publisher skipped: ${e.getMessage()}"
-                    }
                 }
             }
         }
@@ -68,12 +62,13 @@ pipeline {
     post {
         always {
             script {
-                // Pinpoint the raw files *before* workspace cleanup runs
+                // Pinpoint the exact raw paths for unzipped standalone file transfers
                 def reportFile = fileExists('reports/index.html') ? 'reports/index.html' : ''
                 def logFile = fileExists('automation_execution.log') ? 'automation_execution.log' : ''
-                def attachmentsList = [reportFile, logFile].findAll { it != '' }.join(',')
                 
-                echo "📋 Staging raw attachments to keep them safe: ${attachmentsList}"
+                // Formats the files as an unzipped, comma-separated list
+                def attachmentsList = [reportFile, logFile].findAll { it != '' }.join(',')
+                echo "📋 Verified Attachments to Send: ${attachmentsList}"
 
                 try {
                     echo "🚀 Route A: Triggering Extended E-mail Plugin..."
@@ -101,20 +96,14 @@ pipeline {
                         to: 'rashmisuman2111@gmail.com, rashmisuman47@gmail.com',
                         recipientProviders: [[$class: 'DevelopersRecipientProvider'], [$class: 'CulpritsRecipientProvider']]
                     )
-                    echo "✅ Email notification sent cleanly."
+                    echo "✅ Email notification with standalone file attachments successfully sent."
                 } catch (Exception e) {
                     echo "⚠️ Extended Mailer failed fallback: ${e.getMessage()}"
-                    mail (
-                        to: 'rashmisuman2111@gmail.com, rashmisuman47@gmail.com',
-                        subject: "Automation Status Fallback - Build #${env.BUILD_NUMBER}",
-                        body: "Hello,\n\nYour RestAssured test suite has finished running.\n\nStatus: ${currentBuild.currentResult}\nEnvironment: ${params.ENVIRONMENT}\n\nReview metrics here: ${env.BUILD_URL}"
-                    )
                 }
             }
         }
         cleanup {
-            // FIXED: Wipes the workspace ONLY after all post actions, uploads, and email transmissions are 100% completed
-            echo "🧹 Safely cleaning up execution workspace directory now..."
+            echo "🧹 Cleaning up execution workspace directory now..."
             cleanWs()
         }
     }
